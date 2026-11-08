@@ -18,6 +18,7 @@
   /* Palette — from References/colour-reference.jpg */
   --avocado:  #84a683;   /* envelope: the one colour to change. The shades below are
                             tuned by eye to go with it (SVG shading reads them too). */
+  --env-inner: #fadcd9;   /* inside of the envelope and flap: blush pink, to go with the wax seal */
   --env-light: #92b391;
   --env-dark:  #759772;
   --env-side-a: #6b8d69;  /* pocket side folds, edge → centre */
@@ -29,10 +30,14 @@
   --dk-green: #282c15;   /* names */
   --cream:    #e5deca;
   --paper:    #f8f4e8;   /* letter card: a lighter cream so text stays crisp */
-  --accent:   #7a7530;   /* small caps + divider on the letter */
+  --accent:   #7a7530;
+  --letter-ink:   #2c5531;  /* all text on the letter */
+  --letter-paper: #f5eee4;  /* letter card (matches the design's paper exactly) */
 
   --font-script: "Monsieur La Doulaise", "Snell Roundhand", "Apple Chancery", cursive;
   --font-serif:  "Cormorant Garamond", "Garamond", "Georgia", serif;
+  --font-names:  "Alex Brush", "Snell Roundhand", "Apple Chancery", cursive;
+  --font-caps:   "Cormorant SC", "Cormorant Garamond", "Garamond", "Georgia", serif;
 
   /* Usable screen height. 100dvh tracks the real visible area on mobile
      (excludes Safari/Chrome toolbars). Older browsers fall back to 100vh,
@@ -40,11 +45,27 @@
   --app-h: 100vh;
 
   /* Envelope width. The smallest of:
-       - 88% of the screen width
-       - 420px (so it doesn't get silly on desktop)
-       - what fits vertically while the letter is lifted fully clear of the
-         envelope (roughly 1.75 × the width tall, plus padding) */
-  --w: min(88vw, 420px, calc((var(--app-h) - 70px) / 1.75));
+       - 84% of the screen width (the lace border around the letter must fit the screen too: see --k)
+       - 460px (the envelope itself doesn't need to be huge on desktop)
+       - what fits vertically while the letter is lifted clear of the
+         envelope: the lifted card plus the envelope's own height (that sum
+         is --fit, in envelope widths) and some padding */
+  --w: min(84vw, 460px, calc((var(--app-h) - 130px) / var(--fit)));
+
+  /* Letter sizing. The invitation is a landscape card, 1096 : 756 (about 1.45 : 1).
+     --k is the resting card's width as a multiple of the envelope's width. The lace
+     border is 1.24 × as wide as the card, so on phones the card has to be small enough
+     for the lace to fit the screen (.92 × .84vw × 1.24 = .96vw). Inside the envelope the
+     card is scaled by --s-in (= .92 / --k) so it just fills the inside, then settles
+     to its resting size. --rest-y places the resting card (its centre sits .08 × the
+     envelope's width below the envelope's top edge); --env-end is how small the envelope
+     shrinks to, behind the card, once the card is out. */
+  --k: .92;
+  --s-in: 1;                  /* = .92 / --k */
+  --fit: 1.415;               /* = .6898 × .92 + .7 + .08: the lifted card (always envelope-sized) + envelope + margin */
+  --rest-y: -.267;            /* = .05 - .3449 × --k */
+  --env-end: .55;
+
   --h: calc(var(--w) * 0.7);      /* envelope is 10:7 */
 
   /* Animation timings. ALWAYS in ms — script.js reads these to sequence
@@ -58,6 +79,19 @@
   --dur-rise:      1100ms;  /* letter sliding up, all the way out of the pocket */
   --dur-settle:    900ms;   /* letter coming forward and resting */
   --dur-shift:     1200ms;  /* whole scene easing down to make room */
+}
+
+/* Tablets and small laptops */
+@media (min-width: 600px) {
+  :root { --k: 1; --s-in: .92; --rest-y: -.295; }
+}
+/* Desktop / large screens: a bigger invitation relative to the envelope */
+@media (min-width: 900px) and (min-height: 650px) {
+  :root {
+    --k: 1.25; --s-in: .736; --rest-y: -.381;
+    /* a bigger envelope on big screens: cap 560px (460px elsewhere) */
+    --w: min(84vw, 560px, calc((var(--app-h) - 130px) / var(--fit)));
+  }
 }
 
 /* Prefer dvh where supported */
@@ -84,21 +118,34 @@ body {
   height: var(--app-h);
   font-family: var(--font-serif);
   color: var(--olive);
-  background: #8d9470 url("Assets/background-web.jpg") 50% 50% / cover no-repeat;
+  background: #8d9470 url("Assets/background-web.jpg") 10% 50% / cover no-repeat;
+  /* 10% (not centred) keeps the weeping willow on the photo's left in view on
+     narrow phone screens, where "cover" would otherwise crop it off. */
   touch-action: manipulation;    /* removes the double-tap-to-zoom delay, keeps pinch */
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
 
-/* Dreamy haze: soft light in the middle, gentle vignette at the edges */
+/* Matches the background to the envelope: a light sage wash to calm the photo's
+   bright greens, darker edges (vignette), and (body::after) the same fine paper
+   grain the envelope has. No white haze. */
 body::before {
   content: "";
   position: absolute;
   top: 0; right: 0; bottom: 0; left: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 70% 55% at 50% 45%, rgba(255, 252, 240, .38), rgba(255, 252, 240, 0) 70%),
-    linear-gradient(to bottom, rgba(240, 245, 235, .18), rgba(30, 40, 25, .28));
+    radial-gradient(ellipse 85% 75% at 50% 48%, rgba(30, 45, 30, 0) 45%, rgba(12, 22, 10, .45) 100%),
+    linear-gradient(rgba(100, 125, 95, .10), rgba(100, 125, 95, .10));
+}
+body::after {
+  content: "";
+  position: absolute;
+  top: 0; right: 0; bottom: 0; left: 0;
+  pointer-events: none;
+  z-index: -1;                 /* behind the envelope and letter, in front of the photo */
+  background: url("Assets/paper-texture.png") 0 0 / 260px 260px;
+  opacity: .4;
 }
 
 p, h1 { margin: 0; }
@@ -138,6 +185,7 @@ p, h1 { margin: 0; }
   height: 14%;
   border-radius: 50%;
   background: radial-gradient(ellipse at center, rgba(15, 25, 12, .65), rgba(15, 25, 12, 0) 72%);
+  transition: opacity var(--dur-settle) ease;
   pointer-events: none;
 }
 
@@ -179,6 +227,26 @@ p, h1 { margin: 0; }
 
 .is-flipped .envelope { transform: rotateY(180deg); }
 
+/* After the flip finishes, script.js adds .is-flat: the 3D setup is removed and the
+   back face is shown directly, flat. It looks identical (the envelope's 180° turn and
+   the back face's 180° turn cancel out), but the opening animation then has no 3D
+   layers, no backface-visibility and no preserve-3d, which is what made it flicker. */
+.is-flat .scene { -webkit-perspective: none; perspective: none; }
+.is-flipped.is-flat .envelope {
+  -webkit-transform-style: flat;
+  transform-style: flat;
+  transform: none;
+  transition: none;
+  will-change: auto;
+}
+.is-flat .front { display: none; }
+.is-flat .back {
+  -webkit-transform: none;
+  transform: none;
+  -webkit-backface-visibility: visible;
+  backface-visibility: visible;
+}
+
 /* Ground shadow shrinks as the envelope lifts to turn over */
 .is-flipped .ground { animation: ground-flip var(--dur-flip) ease-in-out; }
 @keyframes ground-flip {
@@ -191,7 +259,7 @@ p, h1 { margin: 0; }
 .front {
   background-color: var(--avocado);
   background-image:
-    url("Assets/paper-texture.png"),
+    url("Assets/paper-texture-soft.png"),
     /* aged look: darker, slightly stained edges and a few soft blotches */
     radial-gradient(ellipse at 50% 45%, rgba(60, 50, 10, 0) 50%, rgba(60, 50, 10, .3) 100%),
     radial-gradient(circle at 18% 22%, rgba(255, 250, 210, .1), rgba(255, 250, 210, 0) 35%),
@@ -208,8 +276,8 @@ p, h1 { margin: 0; }
   top: 50%;
   transform: translateY(-50%);
   text-align: center;
-  font-family: var(--font-script);
-  font-size: calc(var(--w) * .125);
+  font-family: var(--font-names);
+  font-size: calc(var(--w) * .115);
   line-height: 1.1;
   color: #3e4c38;   /* deep garden green */
   text-shadow: 0 1px 0 rgba(255, 255, 240, .35);
@@ -231,113 +299,135 @@ p, h1 { margin: 0; }
 
 /* 6. BACK FACE ============================================================ */
 .back {
-  /* What you see inside the envelope: the painted garden liner, shaded at the
-     top where the flap overhangs it. The liner image is 1 × 1.1 envelope-widths:
-     its top 0.4 is printed on the inside of the flap, so here it's shifted up
-     by that much to continue seamlessly across the fold. */
-  background-color: var(--avocado);
+  /* What you see inside the envelope: plain blush pink (--env-inner, same as the inside of
+     the flap) with the envelope's grain, shaded at the top where the flap overhangs. */
+  background-color: var(--env-inner);
   background-image:
-    linear-gradient(to bottom, rgba(30, 50, 25, .3), rgba(30, 50, 25, 0) 45%),
-    url("Assets/liner.jpg");
-  background-size: auto, var(--w) calc(var(--w) * 1.1);
-  background-position: 0 0, 0 calc(var(--w) * -.4);
-  background-repeat: no-repeat;
+    linear-gradient(to bottom, rgba(150, 80, 85, .13), rgba(150, 80, 85, 0) 40%),
+    url("Assets/letter/paper-grain.png");   /* warm grain: the envelope's olive grain muddies pink */
+  background-size: auto, 200px 200px;
   cursor: pointer;
 }
 
 /* --- Letter --------------------------------------------------------------- */
 /* Stacking inside the back face (low → high):
      interior bg → open flap (2) → letter (3) → pocket (4) → closed flap (5) → seal (6)
-   Once the letter is out it jumps to 7, in front of everything. */
+   Once the letter is out it jumps to 9, in front of everything.
+
+   The card is a landscape 1096 : 756 sheet, --k × the envelope's width. It
+   travels in three steps (all on .letter-sheet, transform-origin top centre):
+     inside   scale --s-in  – fills the envelope's inside like a real letter
+     lifting  scale --s-in  – rises, still envelope-sized, so it can never stick out
+                              past the envelope's sides, until fully clear of it
+     resting  scale 1       – comes to the front, grows and settles over the envelope
+   When it settles, the lace border blooms outward around the card. */
 .letter {
+  --cw: calc(var(--w) * var(--k));   /* card width; every size on the card uses this */
   position: absolute;
-  top: 4%;
-  left: 4%;
-  /* Fixed shape: a letter that is always 92% of the envelope's width and a set
-     .82 × that width tall, however the envelope is sized. It is taller than the
-     envelope's opening, so it starts scaled down inside (see .letter-card). */
-  width: 92%;
-  height: calc(var(--w) * .82);
+  top: calc(var(--w) * .03);
+  left: calc((var(--w) - var(--cw)) / 2);   /* centred on the envelope */
+  width: var(--cw);
+  height: calc(var(--cw) * .6898);          /* 756 / 1096 */
   z-index: 3;
-  /* step 2: comes forward and settles down in front of the envelope */
-  transition: transform var(--dur-settle) cubic-bezier(.3, 1.15, .45, 1);
+  transition: transform var(--dur-settle) cubic-bezier(.45, 0, .3, 1);
+}
+
+.letter-sheet {
+  position: absolute;
+  top: 0; right: 0; bottom: 0; left: 0;
+  transform-origin: 50% 0;
+  transform: translateY(0) scale(var(--s-in));
+  transition: transform var(--dur-rise) cubic-bezier(.45, 0, .3, 1);
 }
 
 .letter-card {
   position: absolute;
   top: 0; right: 0; bottom: 0; left: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 8% 8%;
-  text-align: center;
-  /* Starts small enough to sit inside the envelope, grows to full size as it lifts out */
-  transform-origin: 50% 0;
-  transform: translateY(0) scale(.75);
-  background-color: var(--paper);
-  /* smooth cream paper with a faint warm vignette (the texture is just for the envelope) */
-  background-image:
-    radial-gradient(ellipse at center, rgba(251, 247, 236, 0) 55%, rgba(226, 210, 172, .45) 100%);
+  overflow: hidden;             /* the tree is cut off by the card's edge, like the design */
+  background-color: var(--letter-paper);
+  color: var(--letter-ink);
   border-radius: 2px;
   box-shadow: 0 1px 3px rgba(30, 40, 25, .2);
   outline: none;
-  /* step 1: slides up out of the pocket */
-  transition:
-    transform var(--dur-rise) cubic-bezier(.45, 0, .3, 1),
-    box-shadow var(--dur-settle) ease;
+  transition: box-shadow var(--dur-settle) ease;
 }
 
-/* Thin avocado border inset from the card edge */
-.letter-card::before {
+/* Lace border around the letter. The lace image has the card's opening in its
+   middle; it is scaled down to 85% (around the card's centre) so the card
+   covers the lace's inner frame and only the outer ornament shows, about 12%
+   of the card's width beyond each side. To make the lace bigger or smaller, scale
+   these four numbers (left/top/width/height) together, keeping the lace's own
+   proportions (the image is 2245 × 1657, so its height is width × 1.0699):
+     width = 122.9 × m   height = 131.506 × m
+     left  = 50 - 61.45 × m   top = 50 - 65.753 × m      (m = 1 is the current size)
+   It starts a little small and transparent, and blooms out when the card settles
+   (see .is-letter-out). */
+.lace-letter {
+  position: absolute;
+  display: block;
+  left: -11.45%;
+  top: -15.753%;
+  width: 122.9%;
+  height: 131.506%;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+  transform-origin: 50% 50%;
+  transform: scale(.88);
+  opacity: 0;
+  transition: transform var(--dur-settle) cubic-bezier(.3, 1.1, .45, 1) .05s, opacity 500ms ease .05s;
+}
+
+/* Paper grain over the whole card (artwork and text included, like a print on
+   textured stock). A light warm-toned grain tile made for cream paper; the
+   envelope uses a stronger one. Turn the grain up or down with opacity. */
+.letter-card::after {
   content: "";
   position: absolute;
-  top: 5px; right: 5px; bottom: 5px; left: 5px;
-  border: 1px solid rgba(137, 132, 51, .5);
-  border-radius: 1px;
+  top: 0; right: 0; bottom: 0; left: 0;
   pointer-events: none;
+  background-image: url("Assets/letter/paper-grain.png");
+  background-size: 200px 200px;
+  opacity: 1;
 }
 
-/* Letter typography — sizes scale with the envelope so it always fits.
-   Vertical rhythm comes from the margins below. */
-.eyebrow {
-  font-size: max(10px, calc(var(--w) * .034));
-  font-weight: 600;
-  letter-spacing: .28em;
-  text-transform: uppercase;
-  color: var(--accent);
-  padding-left: .28em;          /* balances the trailing letter-spacing */
-}
-
-.names {
-  margin: .55em 0 .1em;
-  font-family: var(--font-script);
-  font-weight: normal;
-  font-size: calc(var(--w) * .118);
-  line-height: 1.15;
-  white-space: nowrap;
-  color: var(--dk-green);
-}
-
-.sprig {
+/* Artwork (from the design; % of the card). It bleeds off the bottom edge. */
+.art {
+  position: absolute;
   display: block;
-  width: 36%;
-  margin: 1.1em auto 1.3em;
-  color: var(--accent);
+  height: auto;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
+.art-tree { left: 66%; top: 51.85%; width: 25.55%; }
 
-.date {
-  font-size: max(15px, calc(var(--w) * .06));
-  font-weight: 600;
-  letter-spacing: .18em;
-  padding-left: .18em;
+/* Text: each line is placed absolutely (left edge, vertical centre), as in the
+   design. Font sizes are a fraction of the card width (--cw), so the layout
+   never reflows. Numbers were measured against Design Ref.png. */
+.names { margin: 0; font-weight: normal; }
+.name, .amp, .date, .venue, .town, .follow {
+  position: absolute;
+  margin: 0;
+  line-height: 1;
+  white-space: nowrap;
+  -webkit-transform: translateY(-50%);
+  transform: translateY(-50%);
 }
+.name, .amp { font-family: var(--font-names); font-weight: normal; }
+.date, .venue, .town, .follow { font-family: var(--font-caps); }   /* Cormorant SC: lower case is small caps */
 
-.location {
-  margin-top: 1em;
-  font-size: max(13px, calc(var(--w) * .047));
-  font-style: italic;
-}
+/* The small lines are enlarged by --caps-boost so they stay readable on a
+   phone. Set it to 1 to match the design's proportions exactly. */
+.letter-card { --caps-boost: 1.25; }
+
+.name-1 { left: 5.20%; top: 19.28%; font-size: calc(var(--cw) * 0.1458); }
+.amp    { left: 42.12%; top: 29.22%; font-size: calc(var(--cw) * 0.1309); }
+.name-2 { left: 55.43%; top: 36.71%; font-size: calc(var(--cw) * 0.1455); }
+.date   { left: 5.23%;  top: 57.17%; font-size: calc(var(--cw) * 0.0584 * var(--caps-boost)); font-weight: 700; }
+.venue  { left: 5.41%;  top: 71.13%;   font-size: calc(var(--cw) * 0.0438 * var(--caps-boost)); font-weight: 400; }
+.town   { left: 5.59%;  top: 79.20%; font-size: calc(var(--cw) * 0.0325 * var(--caps-boost)); font-weight: 400; }
+.follow { left: 5.68%;  top: 88.76%; font-size: calc(var(--cw) * 0.0365 * var(--caps-boost)); font-weight: 400; opacity: .8; }
 
 /* --- Pocket ---------------------------------------------------------------- */
 .pocket {
@@ -359,11 +449,10 @@ p, h1 { margin: 0; }
   height: 57.142857%;           /* 40 / 70 of the envelope height */
   z-index: 5;
   transform-origin: 50% 0;      /* hinged along the top edge */
-  /* perspective is part of the flap's own transform, so the back face needn't
-     be a 3D container (a nested 3D context here is what Safari trips over) */
-  transform: perspective(900px) rotateX(0deg);
+  /* The flap turns over its top hinge as a flat (2D) flip: scaleY goes 1 → 0 → -1.
+     A real 3D rotation here, inside the flipped back face, made Safari flicker. */
+  transform: scaleY(1);
   transition: transform var(--dur-flap) cubic-bezier(.4, 0, .2, 1) var(--delay-flap);
-  will-change: transform;
 }
 
 .flap svg {
@@ -375,7 +464,7 @@ p, h1 { margin: 0; }
   overflow: visible;            /* lets the soft shadow spill onto the pocket */
 }
 
-/* The liner side is hidden until the flap passes edge-on, then the two swap.
+/* The inside is hidden until the flap passes edge-on, then the two swap.
    (Opacity swap instead of backface-visibility = no nested 3D context.) */
 .flap-inner { opacity: 0; }
 
@@ -431,7 +520,7 @@ p, h1 { margin: 0; }
 
 /* Seal tapped: seal breaks away, flap swings open, and the scene eases down
    to make room for the letter lifting out above the envelope. */
-.is-opening .scene { transform: translateY(calc(var(--h) * .5)); }
+.is-opening .scene { transform: translateY(calc(var(--w) * .317)); }   /* centres the lifted card + envelope */
 
 .is-opening .seal {
   opacity: 0;
@@ -439,7 +528,7 @@ p, h1 { margin: 0; }
   pointer-events: none;
 }
 
-.is-opening .flap { transform: perspective(900px) rotateX(180deg); }
+.is-opening .flap { transform: scaleY(-1); }
 
 .is-opening .flap-outer {
   opacity: 0;
@@ -451,21 +540,46 @@ p, h1 { margin: 0; }
 }
 
 /* Flap fully open: tuck it behind the letter, and slide the letter up.
-   -108% lifts the card's bottom edge just clear of the envelope's top edge,
-   so nothing pokes through the pocket when it jumps to the front next. */
+   The card keeps its envelope-sized scale while it rises (growing here made
+   it poke out past the envelope's sides). Lifting by (top offset + card height
+   + a margin) puts its bottom edge just above the envelope's top edge, so
+   nothing pops when it jumps to the front and grows. */
 .is-flap-open .flap { z-index: 2; }
-.is-flap-open .letter-card { transform: translateY(-108%) scale(1); }
+.is-flap-open .letter-sheet {
+  transform: translateY(calc(var(--w) * (-.11 - .6898 * var(--k) * var(--s-in)))) scale(var(--s-in));
+}
 
-/* Letter clear of the envelope: bring it in front and let it settle back
-   down (net -48%: overlapping the pocket, with the flap peeking above),
-   while the scene rises a little to re-centre. */
-.is-letter-out .letter { z-index: 7; transform: translateY(60%); }
+/* Letter clear of the envelope: bring it to the front and let it settle over
+   the envelope (the open flap peeks above it), while the scene re-centres.
+   The lace border blooms out around it. */
+.is-letter-out .letter { z-index: 9; }
+.is-letter-out .letter-sheet {
+  transform: translateY(calc(var(--w) * var(--rest-y))) scale(1);
+  transition-duration: var(--dur-settle);
+  transition-timing-function: cubic-bezier(.3, 1.12, .45, 1);
+}
+.is-letter-out .lace-letter { opacity: 1; transform: scale(1); }
 .is-letter-out .scene {
-  transform: translateY(calc(var(--h) * .3));
+  transform: translateY(calc(var(--w) * .27));   /* puts the card's centre at the screen centre */
   transition-duration: var(--dur-settle);
 }
+
+/* The envelope shrinks away behind the card. It scales about the card's centre
+   (.08w below the envelope's top = 11.43% of its height), and the letter (which
+   lives inside the envelope) is scaled back up by the same amount about that
+   same point, so the card itself keeps its size. */
+.is-flipped.is-letter-out .envelope {
+  transform-origin: 50% 11.43%;
+  transform: scale(var(--env-end));
+  transition: transform var(--dur-settle) cubic-bezier(.45, .05, .25, 1);
+}
+.is-letter-out .letter {
+  transform-origin: calc(var(--cw) / 2) calc(var(--w) * .05);
+  transform: scale(calc(1 / var(--env-end)));
+}
+.is-letter-out .ground { opacity: 0; }
 .is-letter-out .letter-card {
-  box-shadow: 0 14px 30px rgba(30, 40, 25, .32), 0 3px 8px rgba(30, 40, 25, .2);
+  box-shadow: 0 16px 34px rgba(20, 30, 18, .38), 0 3px 8px rgba(20, 30, 18, .22);
 }
 .is-letter-out .back { cursor: default; }
 
@@ -478,15 +592,12 @@ p, h1 { margin: 0; }
   bottom: calc(env(safe-area-inset-bottom, 0px) + 22px);
   padding: 0 16px;
   text-align: center;
-  font-size: 21px;
-  font-style: italic;
-  letter-spacing: .02em;
-  color: #fffdf6;
-  /* soft glow, plus a faint dark edge so it reads over light patches too */
-  text-shadow:
-    0 0 6px rgba(255, 250, 225, .85),
-    0 0 16px rgba(255, 245, 210, .55),
-    0 1px 3px rgba(25, 28, 10, .55);
+  font-family: var(--font-names);   /* Alex Brush, same as the envelope front */
+  font-size: 28px;
+  letter-spacing: .01em;
+  /* see-through white, no glow; the faint dark edge only keeps it legible */
+  color: rgba(255, 253, 246, .72);
+  text-shadow: 0 1px 2px rgba(15, 22, 10, .3);
   pointer-events: none;
   transition: opacity 400ms ease;
   animation: hint-pulse 2.8s ease-in-out infinite;
@@ -556,12 +667,13 @@ p, h1 { margin: 0; }
   width: min(88vw, 420px);
   padding: 32px 24px;
   text-align: center;
-  background: var(--paper);
+  color: var(--letter-ink);
+  background: var(--letter-paper);
   box-shadow: 0 14px 30px rgba(30, 40, 25, .32);
 }
-.noscript-card .names { font-size: 44px; }
-.noscript-card .date  { font-size: 20px; }
-.noscript-card .location { font-size: 18px; }
+.ns-names  { font-family: var(--font-names); font-size: 44px; }
+.ns-small  { font-family: var(--font-caps); font-size: 20px; margin-top: 8px; }
+.ns-follow { margin-top: 16px; opacity: .8; }
 
 
 /* 9. REDUCED MOTION ======================================================= */

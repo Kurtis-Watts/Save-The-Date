@@ -9,10 +9,11 @@
   <title>Save the Date</title>
   <meta name="description" content="Save the date — you're invited to our wedding.">
 
-  <!-- Google Fonts: Monsieur La Doulaise (script) + Cormorant Garamond (readable serif for details) -->
+  <!-- Google Fonts: Alex Brush + Cormorant SC (the letter and envelope front),
+       Cormorant Garamond (on-screen hint) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Monsieur+La+Doulaise&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Cormorant+SC:wght@400;600;700&display=swap">
 
   <!-- Start fetching the background straight away so it isn't discovered late via CSS -->
   <link rel="preload" as="image" href="Assets/background-web.jpg">
@@ -52,21 +53,30 @@
           <!-- The letter: outer wrapper does the "settle forward" move, the inner card
                does the "slide up out of the pocket" move. -->
           <div class="letter" id="letter" aria-hidden="true">
-            <article class="letter-card" id="letterCard" tabindex="-1" aria-label="Save the date details">
-              <p class="eyebrow">Save the Date</p>
-              <h1 class="names">Tiana and Kurtis</h1>
-              <!-- small botanical divider -->
-              <svg class="sprig" viewBox="0 0 120 16" aria-hidden="true">
-                <g fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round">
-                  <path d="M6 8 H50"/><path d="M70 8 H114"/>
-                  <path d="M60 3 C56 6 56 10 60 13 C64 10 64 6 60 3Z"/>
-                  <path d="M52 8 C49 5 45 5 43 6 C45 9 49 10 52 8Z"/>
-                  <path d="M68 8 C71 5 75 5 77 6 C75 9 71 10 68 8Z"/>
-                </g>
-              </svg>
-              <p class="date">15.10.27</p>
-              <p class="location">Montrose House, Sutton Forrest</p>
-            </article>
+            <!-- The sheet carries all the movement (slide up, grow, settle). It holds the
+                 lace and the card itself. -->
+            <div class="letter-sheet" id="letterSheet">
+              <!-- Lace border (Assets/letter/lace-border.png, cut from Assets/Lace Border_black.png: to change the lace, replace that file and re-cut).
+                   It sits behind the card and blooms outward when the card settles. -->
+              <img class="lace-letter" src="Assets/letter/lace-border.png" alt="" draggable="false">
+
+              <!-- Laid out like References/invitation/Design Ref.png: a landscape card with
+                   everything positioned in % of the card, so it scales as one piece. -->
+              <article class="letter-card" id="letterCard" tabindex="-1" aria-label="Save the date details">
+                <img class="art art-tree" src="Assets/letter/tree.png" alt="" draggable="false">
+
+                <h1 class="names">
+                  <span class="name name-1">Tiana</span>
+                  <span class="amp">&amp;</span>
+                  <span class="name name-2">Kurtis</span>
+                </h1>
+
+                <p class="date">15 October 2027</p>
+                <p class="venue">Montrose House</p>
+                <p class="town">Sutton Forest</p>
+                <p class="follow">Invitations to follow</p>
+              </article>
+            </div>
           </div>
 
           <!-- Pocket: the two side folds + bottom fold that hold the letter -->
@@ -75,7 +85,7 @@
               <!-- Shared paper texture (fine paper grain), tiled once per envelope width.
                    Also used by the flap below and, via CSS, on the front. -->
               <pattern id="p-paper" patternUnits="userSpaceOnUse" width="66" height="66">
-                <image href="Assets/paper-texture.png" width="66" height="66" preserveAspectRatio="none"/>
+                <image href="Assets/paper-texture-soft.png" width="66" height="66" preserveAspectRatio="none"/>
               </pattern>
               <radialGradient id="g-age" cx="50%" cy="55%" r="75%">
                 <stop offset=".55" stop-color="rgba(60,50,10,0)"/><stop offset="1" stop-color="rgba(60,50,10,.32)"/>
@@ -107,35 +117,43 @@
           </svg>
 
           <!-- Top flap, hinged along the top edge. Two artworks are stacked: the outside
-               (seen when closed) and the painted liner (seen once it swings past 90°). -->
+               (seen when closed) and the plain inside (seen once it swings past 90°). -->
           <div class="flap" aria-hidden="true">
             <svg class="flap-outer" viewBox="0 0 100 40" preserveAspectRatio="none">
               <defs>
                 <linearGradient id="g-flap" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0" style="stop-color:var(--env-flap-a)"/><stop offset="1" style="stop-color:var(--env-side-b)"/>
                 </linearGradient>
-                <filter id="f-soft" x="-10%" y="-10%" width="120%" height="140%">
-                  <feGaussianBlur stdDeviation="1.1"/>
-                </filter>
               </defs>
-              <!-- soft shadow the closed flap casts onto the pocket -->
-              <path d="M0 0 L100 0 L54 38.6 Q50 41.6 46 38.6 Z" fill="rgba(30,50,25,.4)" transform="translate(0 1.4)" filter="url(#f-soft)"/>
+              <!-- soft shadow the closed flap casts onto the pocket: a few stepped, translucent
+                   copies of the flap shape (no blur filter, which flickers while animating) -->
+              <path d="M0 0 L100 0 L54.6 39.2 Q50 42.4 45.4 39.2 Z" fill="rgba(30,50,25,.10)" transform="translate(0 2.2)"/>
+              <path d="M0 0 L100 0 L54.2 38.6 Q50 41.6 45.8 38.6 Z" fill="rgba(30,50,25,.14)" transform="translate(0 1.4)"/>
+              <path d="M0 0 L100 0 L53.9 38 Q50 41 46.1 38 Z" fill="rgba(30,50,25,.18)" transform="translate(0 .7)"/>
               <path d="M0 0 L100 0 L53.6 37.6 Q50 40.4 46.4 37.6 Z" fill="url(#g-flap)"/>
               <path d="M0 0 L100 0 L53.6 37.6 Q50 40.4 46.4 37.6 Z" fill="url(#p-paper)"/>
               <path d="M0.6 0.3 L46.6 37.3 Q50 40 53.4 37.3 L99.4 0.3" fill="none" stroke="rgba(255,250,215,.3)" stroke-width=".35"/>
             </svg>
             <svg class="flap-inner" viewBox="0 0 100 40" preserveAspectRatio="none">
               <defs>
-                <!-- liner sits inside a thin border of envelope paper -->
+                <!-- the inside sits within a thin border of envelope paper -->
                 <clipPath id="c-liner"><path d="M4 0 L96 0 L52.6 34.7 Q50 36.8 47.4 34.7 Z"/></clipPath>
+                <!-- the letter's warm grain (the envelope's own grain is olive-toned and turns pink muddy) -->
+                <pattern id="p-paper-warm" patternUnits="userSpaceOnUse" width="66" height="66">
+                  <image href="Assets/letter/paper-grain.png" width="66" height="66" preserveAspectRatio="none"/>
+                </pattern>
+                <linearGradient id="g-inner-shade" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="rgba(150,80,85,.13)"/><stop offset="1" stop-color="rgba(150,80,85,0)"/>
+                </linearGradient>
               </defs>
               <path d="M0 0 L100 0 L53.6 37.6 Q50 40.4 46.4 37.6 Z" style="fill:var(--env-bottom-a)"/>
               <path d="M0 0 L100 0 L53.6 37.6 Q50 40.4 46.4 37.6 Z" fill="url(#p-paper)"/>
-              <!-- The painting is drawn upside down here because the open flap is seen
-                   flipped over its hinge; this way it reads the right way up, with the sky
-                   at the flap's tip, and carries on seamlessly into the envelope below. -->
+              <!-- Plain inside of the envelope: blush pink (matches the wax seal), shaded
+                   toward the hinge where the flap overhangs. Same grain as the outside. -->
               <g clip-path="url(#c-liner)">
-                <image href="Assets/liner.jpg" x="0" y="0" width="100" height="110" preserveAspectRatio="none" transform="translate(0 40) scale(1 -1)"/>
+                <rect width="100" height="40" style="fill:var(--env-inner)"/>
+                <rect width="100" height="40" fill="url(#p-paper-warm)"/>
+                <rect width="100" height="40" fill="url(#g-inner-shade)"/>
               </g>
             </svg>
           </div>
@@ -145,6 +163,9 @@
             <span class="seal-inner">
               <svg viewBox="0 0 100 100" aria-hidden="true">
                 <defs>
+                  <radialGradient id="g-gloss" cx="50%" cy="50%" r="50%">
+                    <stop offset="0" stop-color="rgba(255,255,255,.75)"/><stop offset="1" stop-color="rgba(255,255,255,0)"/>
+                  </radialGradient>
                   <!-- lit from the top left, like the paper emboss -->
                   <radialGradient id="g-wax" cx="38%" cy="32%" r="72%">
                     <stop offset="0" stop-color="#fff4f1"/>
@@ -158,15 +179,6 @@
                     <stop offset=".7" stop-color="#f1cecb"/>
                     <stop offset="1" stop-color="#dfb0ae"/>
                   </radialGradient>
-                  <filter id="f-seal-shadow" x="-20%" y="-20%" width="140%" height="150%">
-                    <feGaussianBlur in="SourceAlpha" stdDeviation="2"/>
-                    <feOffset dy="2.4" result="b"/>
-                    <feComponentTransfer><feFuncA type="linear" slope=".4"/></feComponentTransfer>
-                    <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
-                  </filter>
-                  <filter id="f-gloss" x="-50%" y="-50%" width="200%" height="200%">
-                    <feGaussianBlur stdDeviation="2.4"/>
-                  </filter>
                   <!-- the stamped design: wreath, bows and monogram (drawn twice for the deboss) -->
                   <g id="seal-design">
                     <path fill="none" stroke="currentColor" stroke-width=".9" d="M57 24.5 A26.5 26.5 0 0 1 57 75.5 M43 24.5 A26.5 26.5 0 0 0 43 75.5"/>
@@ -185,7 +197,10 @@
                 </defs>
 
                 <!-- poured wax blob with its shadow -->
-                <path filter="url(#f-seal-shadow)" fill="url(#g-wax)" d="M91.9 50.0C92.1 54.1 92.7 58.2 92.4 62.4C92.0 66.7 92.1 72.1 89.8 75.6C87.6 79.1 82.5 81.1 78.8 83.3C75.1 85.4 71.3 86.6 67.5 88.3C63.7 90.0 60.2 92.6 56.3 93.5C52.3 94.4 47.8 94.2 43.7 93.5C39.7 92.8 36.0 90.8 32.1 89.3C28.2 87.7 23.5 86.8 20.3 84.2C17.2 81.7 14.8 77.5 13.1 73.7C11.4 69.9 11.2 65.6 10.2 61.7C9.3 57.7 7.7 54.0 7.4 50.0C7.1 46.0 7.2 41.6 8.5 37.8C9.7 34.1 12.9 31.1 15.0 27.5C17.0 23.9 18.2 19.5 20.8 16.4C23.5 13.2 27.2 9.9 31.0 8.4C34.8 6.9 39.7 7.4 43.9 7.5C48.0 7.5 51.8 8.5 55.9 8.9C60.0 9.2 64.7 8.1 68.5 9.4C72.3 10.8 75.5 14.1 78.7 16.9C81.8 19.7 85.0 22.6 87.2 26.1C89.3 29.6 90.8 33.8 91.6 37.8C92.4 41.8 91.8 45.9 91.9 50.0Z"/>
+                <!-- stepped, unblurred drop shadow -->
+                <path fill="rgba(20,30,15,.14)" transform="translate(0 4.4)" d="M91.9 50.0C92.1 54.1 92.7 58.2 92.4 62.4C92.0 66.7 92.1 72.1 89.8 75.6C87.6 79.1 82.5 81.1 78.8 83.3C75.1 85.4 71.3 86.6 67.5 88.3C63.7 90.0 60.2 92.6 56.3 93.5C52.3 94.4 47.8 94.2 43.7 93.5C39.7 92.8 36.0 90.8 32.1 89.3C28.2 87.7 23.5 86.8 20.3 84.2C17.2 81.7 14.8 77.5 13.1 73.7C11.4 69.9 11.2 65.6 10.2 61.7C9.3 57.7 7.7 54.0 7.4 50.0C7.1 46.0 7.2 41.6 8.5 37.8C9.7 34.1 12.9 31.1 15.0 27.5C17.0 23.9 18.2 19.5 20.8 16.4C23.5 13.2 27.2 9.9 31.0 8.4C34.8 6.9 39.7 7.4 43.9 7.5C48.0 7.5 51.8 8.5 55.9 8.9C60.0 9.2 64.7 8.1 68.5 9.4C72.3 10.8 75.5 14.1 78.7 16.9C81.8 19.7 85.0 22.6 87.2 26.1C89.3 29.6 90.8 33.8 91.6 37.8C92.4 41.8 91.8 45.9 91.9 50.0Z"/>
+                <path fill="rgba(20,30,15,.18)" transform="translate(0 2.4)" d="M91.9 50.0C92.1 54.1 92.7 58.2 92.4 62.4C92.0 66.7 92.1 72.1 89.8 75.6C87.6 79.1 82.5 81.1 78.8 83.3C75.1 85.4 71.3 86.6 67.5 88.3C63.7 90.0 60.2 92.6 56.3 93.5C52.3 94.4 47.8 94.2 43.7 93.5C39.7 92.8 36.0 90.8 32.1 89.3C28.2 87.7 23.5 86.8 20.3 84.2C17.2 81.7 14.8 77.5 13.1 73.7C11.4 69.9 11.2 65.6 10.2 61.7C9.3 57.7 7.7 54.0 7.4 50.0C7.1 46.0 7.2 41.6 8.5 37.8C9.7 34.1 12.9 31.1 15.0 27.5C17.0 23.9 18.2 19.5 20.8 16.4C23.5 13.2 27.2 9.9 31.0 8.4C34.8 6.9 39.7 7.4 43.9 7.5C48.0 7.5 51.8 8.5 55.9 8.9C60.0 9.2 64.7 8.1 68.5 9.4C72.3 10.8 75.5 14.1 78.7 16.9C81.8 19.7 85.0 22.6 87.2 26.1C89.3 29.6 90.8 33.8 91.6 37.8C92.4 41.8 91.8 45.9 91.9 50.0Z"/>
+                <path fill="url(#g-wax)" d="M91.9 50.0C92.1 54.1 92.7 58.2 92.4 62.4C92.0 66.7 92.1 72.1 89.8 75.6C87.6 79.1 82.5 81.1 78.8 83.3C75.1 85.4 71.3 86.6 67.5 88.3C63.7 90.0 60.2 92.6 56.3 93.5C52.3 94.4 47.8 94.2 43.7 93.5C39.7 92.8 36.0 90.8 32.1 89.3C28.2 87.7 23.5 86.8 20.3 84.2C17.2 81.7 14.8 77.5 13.1 73.7C11.4 69.9 11.2 65.6 10.2 61.7C9.3 57.7 7.7 54.0 7.4 50.0C7.1 46.0 7.2 41.6 8.5 37.8C9.7 34.1 12.9 31.1 15.0 27.5C17.0 23.9 18.2 19.5 20.8 16.4C23.5 13.2 27.2 9.9 31.0 8.4C34.8 6.9 39.7 7.4 43.9 7.5C48.0 7.5 51.8 8.5 55.9 8.9C60.0 9.2 64.7 8.1 68.5 9.4C72.3 10.8 75.5 14.1 78.7 16.9C81.8 19.7 85.0 22.6 87.2 26.1C89.3 29.6 90.8 33.8 91.6 37.8C92.4 41.8 91.8 45.9 91.9 50.0Z"/>
                 <!-- faint ridge where the wax was pushed outward by the stamp -->
                 <circle cx="50" cy="50" r="36.5" fill="none" stroke="rgba(255,244,242,.7)" stroke-width="1.6"/>
                 <circle cx="50" cy="50" r="38" fill="none" stroke="rgba(175,110,115,.28)" stroke-width="1"/>
@@ -197,7 +212,7 @@
                 <use href="#seal-design" color="rgba(255,246,244,.95)" transform="translate(.55 .65)"/>
                 <use href="#seal-design" color="#c48b90"/>
                 <!-- soft wet-look gloss on the raised rim -->
-                <ellipse cx="33" cy="22" rx="11" ry="4.5" transform="rotate(-35 33 22)" fill="#fff" opacity=".7" filter="url(#f-gloss)"/>
+                <ellipse cx="33" cy="22" rx="11" ry="4.5" transform="rotate(-35 33 22)" fill="url(#g-gloss)"/>
               </svg>
             </span>
           </button>
@@ -215,10 +230,10 @@
   <noscript>
     <style>.stage, .hint { display: none; }</style>
     <div class="noscript-card">
-      <p class="eyebrow">Save the Date</p>
-      <p class="names">Tiana and Kurtis</p>
-      <p class="date">15.10.27</p>
-      <p class="location">Montrose House, Sutton Forrest</p>
+      <p class="ns-names">Tiana &amp; Kurtis</p>
+      <p class="ns-small">15 October 2027</p>
+      <p class="ns-small">Montrose House, Sutton Forest</p>
+      <p class="ns-small ns-follow">Invitations to follow</p>
     </div>
   </noscript>
 

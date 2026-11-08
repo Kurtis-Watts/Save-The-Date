@@ -27,6 +27,8 @@
 
   // Simple state guard so repeated / double taps can't restart a step
   var state = 'closed'; // closed → flipped → opening → open
+  var flat = false;     // true once the flip has finished and the 3D setup has been removed
+  var wantOpen = false; // the seal was tapped before the flip finished
 
   /* --- Helpers ----------------------------------------------------------- */
 
@@ -64,9 +66,14 @@
     stage.classList.add('is-flipped');
     setHint('Tap the wax seal');
 
-    // Once the back is facing us, put keyboard focus on the seal
+    // Once the back is facing us: swap to a flat (non-3D) copy of the same view, so
+    // the opening animation runs without any 3D layers (they made it flicker), and
+    // put keyboard focus on the seal.
     after(cssMs('--dur-flip'), function () {
+      stage.classList.add('is-flat');
+      flat = true;
       focusQuietly(sealBtn);
+      if (wantOpen) open();   // a tap that came in mid-flip
     });
   }
 
@@ -74,6 +81,7 @@
 
   function open() {
     if (state !== 'flipped') return;
+    if (!flat) { wantOpen = true; return; }   // wait for the flip to finish
     state = 'opening';
 
     hint.classList.add('is-hidden');
